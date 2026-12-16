@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ថវិកាគ្រួសារ ២០២៧</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        slate: {
+                            850: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar hiding for clean mobile look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Smooth transitions */
+        .tab-content {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom range slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: 2px solid #ffffff;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
+
+    <!-- Main Mobile-First Container -->
+    <div class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative flex flex-col">
+        
+        <!-- Toast Notification (Replaces alert()) -->
+        <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300 w-11/12 max-w-sm">
+            <div id="toast-inner" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between text-sm font-medium">
+                <span id="toast-msg">បានរក្សាទុកដោយជោគជ័យ!</span>
+            </div>
+        </div>
+
+        <!-- Custom Confirmation Modal (Replaces confirm()) -->
+        <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl transform transition-all">
+                <h3 class="text-lg font-bold text-slate-900 mb-2" id="confirm-title">បញ្ជាក់ការលុប</h3>
+                <p class="text-sm text-slate-600 mb-6" id="confirm-desc">តើអ្នកពិតជាចង់លុបទិន្នន័យចំណាយនេះមែនទេ?</p>
+                <div class="flex gap-3">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm active:scale-95 transition">បោះបង់</button>
+                    <button id="confirm-yes-btn" class="flex-1 py-3 rounded-xl bg-rose-600 text-white font-semibold text-sm active:scale-95 transition shadow-md shadow-rose-200">លុបចេញ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Header & Hero Summary Card -->
+        <header class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-slate-800 text-white pt-5 pb-6 px-5 rounded-b-3xl shadow-lg">
+            <!-- Top Bar: App Title & Month Selector -->
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                        <span>ថវិកាគ្រួសារ ២០២៧</span>
+                    </h1>
+                    <p class="text-emerald-200 text-xs mt-0.5">ផែនការហិរញ្ញវត្ថុ និងការសន្សំ</p>
+                </div>
+                
+                <!-- Month Dropdown -->
+                <div class="relative">
+                    <select id="month-selector" onchange="changeMonth(this.value)" class="appearance-none bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-xl py-2 pl-3 pr-8 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
+                        <option value="0" class="text-slate-900">មករា ២០២៧</option>
+                        <option value="1" class="text-slate-900">កុម្ភៈ ២០២៧</option>
+                        <option value="2" class="text-slate-900">មីនា ២០២៧</option>
+                        <option value="3" class="text-slate-900">មេសា ២០២៧</option>
+                        <option value="4" class="text-slate-900">ឧសភា ២០២៧</option>
+                        <option value="5" class="text-slate-900">មិថុនា ២០២៧</option>
+                        <option value="6" class="text-slate-900">កក្កដា ២០២៧</option>
+                        <option value="7" class="text-slate-900">សីហា ២០២៧</option>
+                        <option value="8" class="text-slate-900">កញ្ញា ២០២៧</option>
+                        <option value="9" class="text-slate-900">តុលា ២០២៧</option>
+                        <option value="10" class="text-slate-900">វិច្ឆិកា ២០២៧</option>
+                        <option value="11" class="text-slate-900">ធ្នូ ២០២៧</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Hero Balance Box -->
+            <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 mb-4 text-center">
+                <div class="flex items-center justify-center gap-2 text-emerald-100 text-xs font-medium mb-1">
+                    <span>ប្រាក់សន្សំជាក់ស្តែងក្នុងខែនេះ</span>
+                </div>
+                <div id="hero-actual-savings" class="text-4xl font-bold tracking-tight text-white my-1">
+                    $900.00
+                </div>
+                <div class="inline-flex items-center gap-1.5 bg-emerald-950/50 border border-emerald-400/30 px-3 py-1 rounded-full text-xs font-semibold text-emerald-200 mt-1">
+                    <span>🎯 គោលដៅ</span>
+                    <span id="hero-target-savings" class="text-white font-bold">$363</span>
+                </div>
+            </div>
+
+            <!-- 3 Summary Pills -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 text-center">
+                    <div class="text-[11px] text-emerald-100 mb-0.5">ចំណូល</div>
+                    <div id="pill-income" class="text-base font-bold text-white">$900</div>
+                </div>
+                <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 text-center">
+                    <div class="text-[11px] text-emerald-100 mb-0.5">គម្រោងចំណាយ</div>
+                    <div id="pill-planned" class="text-base font-bold text-amber-200">$537</div>
+                </div>
+                <div class="bg-white/10 border border-white/10 rounded-2xl p-2.5 text-center">
+                    <div class="text-[11px] text-emerald-100 mb-0.5">ចំណាយជាក់ស្តែង</div>
+                    <div id="pill-actual" class="text-base font-bold text-rose-200">$0</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 px-4 pt-4 pb-6">
+
+            <!-- ========================================== -->
+            <!-- TAB 1: កត់ត្រា (Record & Category Tracker)   -->
+            <!-- ========================================== -->
+            <section id="tab-record" class="tab-content space-y-4">
+                
+                <!-- Daily Expense Entry Card -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <h2 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">➕</span>
+                        <span>កត់ត្រាចំណាយប្រចាំថ្ងៃ</span>
+                    </h2>
+
+                    <form id="expense-form" onsubmit="handleAddExpense(event)" class="space-y-4">
+                        <!-- Amount Input -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ទឹកប្រាក់ ($ USD)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold text-lg">$</span>
+                                <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0.00"
+                                    class="w-full pl-9 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <!-- Category Dropdown -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">ប្រភេទចំណាយ</label>
+                            <div class="relative">
+                                <select id="exp-category" required
+                                    class="w-full appearance-none px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                    <option value="food">🍲 ម្ហូបអាហារ & គ្រឿងទេស</option>
+                                    <option value="utilities">💡 ទឹក ភ្លើង & អ៊ីនធឺណិត</option>
+                                    <option value="transport">⛽ សាំង & ធ្វើដំណើរ</option>
+                                    <option value="household">🏠 សម្ភារៈប្រើប្រាស់ក្នុងផ្ទះ</option>
+                                    <option value="others">📦 ផ្សេងៗ</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-500">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Spender Segmented Control -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">អ្នកចាយ</label>
+                            <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1.5 rounded-2xl" id="spender-selector">
+                                <button type="button" onclick="selectSpender('ប្រពន្ធ')" data-spender="ប្រពន្ធ"
+                                    class="spender-btn py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm">
+                                    👩 ប្រពន្ធ
+                                </button>
+                                <button type="button" onclick="selectSpender('ប្តី')" data-spender="ប្តី"
+                                    class="spender-btn py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                                    👨 ប្តី
+                                </button>
+                                <button type="button" onclick="selectSpender('រួមគ្នា')" data-spender="រួមគ្នា"
+                                    class="spender-btn py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                                    💑 រួមគ្នា
+                                </button>
+                            </div>
+                            <input type="hidden" id="exp-spender" value="ប្រពន្ធ">
+                        </div>
+
+                        <!-- Date & Note Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">កាលបរិច្ឆេទ</label>
+                                <input type="date" id="exp-date" required
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">បរិយាយលម្អិត</label>
+                                <input type="text" id="exp-note" placeholder="ឧ. ទិញម្ហូបផ្សារ..."
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit"
+                            class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold rounded-2xl shadow-md shadow-emerald-600/20 transition-all text-base flex items-center justify-center gap-2 mt-2">
+                            <span>រក្សាទុកចំណាយ</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Collapsible Category Tracking Section -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <button type="button" onclick="toggleCategoryTracker()" class="w-full p-4 flex items-center justify-between text-left bg-slate-50/70 hover:bg-slate-100/70 transition">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🎯</span>
+                            <span class="font-bold text-sm text-slate-800">តាមដានខ្ទង់ចំណាយ (ចុចមើលលម្អិត)</span>
+                        </div>
+                        <svg id="tracker-chevron" class="w-5 h-5 text-slate-500 transform rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    
+                    <div id="category-tracker-body" class="p-4 pt-2 space-y-3.5 border-t border-slate-100">
+                        <!-- Dynamically populated progress bars -->
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: បញ្ជី (Expense List & Filter)       -->
+            <!-- ========================================== -->
+            <section id="tab-list" class="tab-content hidden space-y-4">
+                
+                <!-- Spender Summary Cards -->
+                <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">សរុបចំណាយតាមអ្នកចាយ (ខែនេះ)</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="bg-pink-50 border border-pink-100 rounded-2xl p-2.5 text-center">
+                            <div class="text-xs text-pink-700 font-medium">👩 ប្រពន្ធ</div>
+                            <div id="sum-wife" class="text-sm font-bold text-pink-900 mt-0.5">$0.00</div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-2xl p-2.5 text-center">
+                            <div class="text-xs text-blue-700 font-medium">👨 ប្តី</div>
+                            <div id="sum-husband" class="text-sm font-bold text-blue-900 mt-0.5">$0.00</div>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-100 rounded-2xl p-2.5 text-center">
+                            <div class="text-xs text-purple-700 font-medium">💑 រួមគ្នា</div>
+                            <div id="sum-joint" class="text-sm font-bold text-purple-900 mt-0.5">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                    <button onclick="setListFilter('ទាំងអស់')" data-filter="ទាំងអស់" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-white shadow-xs whitespace-nowrap transition">ទាំងអស់</button>
+                    <button onclick="setListFilter('ប្រពន្ធ')" data-filter="ប្រពន្ធ" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">👩 ប្រពន្ធ</button>
+                    <button onclick="setListFilter('ប្តី')" data-filter="ប្តី" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">👨 ប្តី</button>
+                    <button onclick="setListFilter('រួមគ្នា')" data-filter="រួមគ្នា" class="filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition">💑 រួមគ្នា</button>
+                </div>
+
+                <!-- Expense Items Container -->
+                <div id="expense-list-container" class="space-y-2.5">
+                    <!-- Populated via JS -->
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: គម្រោង (Budget & Income Planner)    -->
+            <!-- ========================================== -->
+            <section id="tab-plan" class="tab-content hidden space-y-4">
+                
+                <!-- Income & Target Overview -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-slate-800">📊 កំណត់ចំណូល និងគម្រោង</h2>
+                        <button onclick="resetDefaultPlan()" class="text-xs font-semibold text-emerald-600 hover:underline">កំណត់ដើមវិញ</button>
+                    </div>
+
+                    <!-- Monthly Income Input -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-bold text-slate-700">ចំណូលគ្រួសារប្រចាំខែ ($)</label>
+                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                                គោលដៅសន្សំ: <strong id="plan-target-preview">$363</strong> (<span id="plan-savings-pct">40.3%</span>)
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 font-bold">$</span>
+                            <input type="number" id="plan-income-input" value="900" min="0" step="10" oninput="updatePlanFromInputs()"
+                                class="w-full pl-8 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- Category Sliders -->
+                    <div class="space-y-4 pt-1" id="plan-sliders-container">
+                        <!-- Dynamically generated sliders -->
+                    </div>
+
+                    <!-- Total Planned Summary Bar -->
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-slate-500">គម្រោងចំណាយសរុប</div>
+                            <div id="plan-total-planned" class="text-lg font-bold text-slate-900">$537</div>
+                        </div>
+                        <button onclick="savePlanSettings()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition">
+                            រក្សាទុកគម្រោង
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 4: ១២ខែ (12-Month Annual Overview)      -->
+            <!-- ========================================== -->
+            <section id="tab-annual" class="tab-content hidden space-y-4">
+                
+                <!-- Annual Goal Banner -->
+                <div class="bg-gradient-to-r from-slate-800 to-emerald-900 text-white rounded-3xl p-5 shadow-md">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-emerald-200">សរុបប្រាក់សន្សំពេញ ១ ឆ្នាំ (២០២៧)</span>
+                        <span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">១២ ខែ</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="annual-actual-total" class="text-3xl font-bold text-white">$10,800</span>
+                        <span class="text-xs text-emerald-200">/ គោលដៅ <strong id="annual-goal-total" class="text-white">$4,356</strong></span>
+                    </div>
+                    <div class="w-full bg-white/15 h-2 rounded-full mt-3 overflow-hidden">
+                        <div id="annual-progress-bar" class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width: 100%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-2">* តួលេខខែដែលមិនទាន់មានចំណាយ គណនាដោយប្រើចំណូលពេញ ($900/ខែ)។</p>
+                </div>
+
+                <!-- 12 Months Cards Grid -->
+                <div id="annual-months-list" class="space-y-2.5">
+                    <!-- Populated via JS -->
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Bottom Sticky Navigation Bar -->
+        <nav class="fixed bottom-0 left-0 right-0 z-40">
+            <div class="max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+                <div class="grid grid-cols-4 gap-1">
+                    <button onclick="switchTab('record')" id="nav-record" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-emerald-700 bg-emerald-50 font-bold transition">
+                        <span class="text-lg leading-none mb-1">➕</span>
+                        <span class="text-[11px]">កត់ត្រា</span>
+                    </button>
+                    <button onclick="switchTab('list')" id="nav-list" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 hover:text-slate-800 font-medium transition">
+                        <span class="text-lg leading-none mb-1">📝</span>
+                        <span class="text-[11px]">បញ្ជី</span>
+                    </button>
+                    <button onclick="switchTab('plan')" id="nav-plan" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 hover:text-slate-800 font-medium transition">
+                        <span class="text-lg leading-none mb-1">📊</span>
+                        <span class="text-[11px]">គម្រោង</span>
+                    </button>
+                    <button onclick="switchTab('annual')" id="nav-annual" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 hover:text-slate-800 font-medium transition">
+                        <span class="text-lg leading-none mb-1">📅</span>
+                        <span class="text-[11px]">១២ខែ</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. STATE & CONSTANTS
+        // ==========================================
+        const STORAGE_KEY = 'khmer_family_budget_2027_v1';
+
+        const MONTHS_KM = [
+            'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា',
+            'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'
+        ];
+
+        const CATEGORIES = [
+            { id: 'food', name: 'ម្ហូបអាហារ & គ្រឿងទេស', icon: '🍲', defaultBudget: 250, max: 500, color: 'bg-emerald-500' },
+            { id: 'utilities', name: 'ទឹក ភ្លើង & អ៊ីនធឺណិត', icon: '💡', defaultBudget: 87, max: 250, color: 'bg-blue-500' },
+            { id: 'transport', name: 'សាំង & ធ្វើដំណើរ', icon: '⛽', defaultBudget: 80, max: 250, color: 'bg-amber-500' },
+            { id: 'household', name: 'សម្ភារៈប្រើប្រាស់ក្នុងផ្ទះ', icon: '🏠', defaultBudget: 70, max: 250, color: 'bg-purple-500' },
+            { id: 'others', name: 'ផ្សេងៗ', icon: '📦', defaultBudget: 50, max: 250, color: 'bg-slate-500' }
+        ];
+        // Note: 250 + 87 + 80 + 70 + 50 = $537 total planned budget -> $900 - $537 = $363 target savings!
+
+        let appState = {
+            currentMonth: 0, // 0 = Jan 2027
+            income: 900,
+            budgets: {
+                food: 250,
+                utilities: 87,
+                transport: 80,
+                household: 70,
+                others: 50
+            },
+            expenses: [] // Array of { id, month, amount, category, spender, date, note }
+        };
+
+        let currentListFilter = 'ទាំងអស់';
+        let isTrackerOpen = true;
+        let pendingDeleteId = null;
+
+        // ==========================================
+        // 2. INITIALIZATION & STORAGE
+        // ==========================================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.error('Failed to load state:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+            }
+        }
+
+        function initApp() {
+            loadState();
+            
+            // Set default date input to today (or 2027-01-01 if preferred, using today's date formatted)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('exp-date').value = today;
+
+            // Sync month selector
+            document.getElementById('month-selector').value = appState.currentMonth;
+
+            // Render initial UI
+            renderPlanTab();
+            refreshAllViews();
+        }
+
+        // ==========================================
+        // 3. CORE CALCULATIONS & UI UPDATES
+        // ==========================================
+        function getTotalPlanned() {
+            return Object.values(appState.budgets).reduce((sum, val) => sum + Number(val || 0), 0);
+        }
+
+        function getMonthExpenses(monthIdx) {
+            return appState.expenses.filter(exp => Number(exp.month) === Number(monthIdx));
+        }
+
+        function formatUSD(amount, decimals = 2) {
+            const num = Number(amount || 0);
+            if (decimals === 0) {
+                return '$' + Math.round(num).toLocaleString('en-US');
+            }
+            return '$' + num.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        }
+
+        function refreshAllViews() {
+            const monthExpenses = getMonthExpenses(appState.currentMonth);
+            const totalActual = monthExpenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            const totalPlanned = getTotalPlanned();
+            const targetSavings = appState.income - totalPlanned;
+            const actualSavings = appState.income - totalActual;
+
+            // Update Header Hero Card
+            const heroActualEl = document.getElementById('hero-actual-savings');
+            heroActualEl.textContent = formatUSD(actualSavings, 2);
+            if (actualSavings < targetSavings) {
+                heroActualEl.classList.remove('text-white');
+                heroActualEl.classList.add('text-amber-300');
+            } else {
+                heroActualEl.classList.add('text-white');
+                heroActualEl.classList.remove('text-amber-300');
+            }
+
+            document.getElementById('hero-target-savings').textContent = formatUSD(targetSavings, 0);
+            document.getElementById('pill-income').textContent = formatUSD(appState.income, 0);
+            document.getElementById('pill-planned').textContent = formatUSD(totalPlanned, 0);
+            document.getElementById('pill-actual').textContent = formatUSD(totalActual, totalActual % 1 === 0 ? 0 : 2);
+
+            // Render Sub-components
+            renderCategoryTracker(monthExpenses);
+            renderExpenseList(monthExpenses);
+            renderAnnualOverview();
+        }
+
+        // ==========================================
+        // 4. TAB 1: RECORD & CATEGORY TRACKER
+        // ==========================================
+        function selectSpender(spenderName) {
+            document.getElementById('exp-spender').value = spenderName;
+            const buttons = document.querySelectorAll('.spender-btn');
+            buttons.forEach(btn => {
+                if (btn.dataset.spender === spenderName) {
+                    btn.className = 'spender-btn py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'spender-btn py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                }
+            });
+        }
+
+        function handleAddExpense(e) {
+            e.preventDefault();
+            const amountInput = document.getElementById('exp-amount');
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast('សូមបញ្ចូលទឹកប្រាក់ឱ្យបានត្រឹមត្រូវ!', 'error');
+                return;
+            }
+
+            const category = document.getElementById('exp-category').value;
+            const spender = document.getElementById('exp-spender').value;
+            const date = document.getElementById('exp-date').value;
+            const note = document.getElementById('exp-note').value.trim();
+
+            const newExpense = {
+                id: Date.now().toString(),
+                month: appState.currentMonth,
+                amount: amount,
+                category: category,
+                spender: spender,
+                date: date,
+                note: note
+            };
+
+            appState.expenses.unshift(newExpense);
+            saveState();
+
+            // Reset amount & note fields
+            amountInput.value = '';
+            document.getElementById('exp-note').value = '';
+
+            refreshAllViews();
+            showToast(`បានកត់ត្រាចំណាយ ${formatUSD(amount)} រួចរាល់!`);
+        }
+
+        function toggleCategoryTracker() {
+            isTrackerOpen = !isTrackerOpen;
+            const body = document.getElementById('category-tracker-body');
+            const chevron = document.getElementById('tracker-chevron');
+            if (isTrackerOpen) {
+                body.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                body.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        function renderCategoryTracker(monthExpenses) {
+            const container = document.getElementById('category-tracker-body');
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const spent = monthExpenses
+                    .filter(e => e.category === cat.id)
+                    .reduce((sum, e) => sum + Number(e.amount), 0);
+                const planned = Number(appState.budgets[cat.id] || 0);
+                const pct = planned > 0 ? Math.min(100, Math.round((spent / planned) * 100)) : (spent > 0 ? 100 : 0);
+                const isOver = spent > planned;
+
+                const row = document.createElement('div');
+                row.className = 'space-y-1.5';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                            <span>${cat.icon}</span>
+                            <span>${cat.name}</span>
+                        </span>
+                        <span class="font-bold ${isOver ? 'text-rose-600' : 'text-slate-700'}">
+                            ${formatUSD(spent, spent % 1 === 0 ? 0 : 2)} <span class="text-slate-400 font-normal">/ ${formatUSD(planned, 0)}</span>
+                        </span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div class="${isOver ? 'bg-rose-500' : cat.color} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // 5. TAB 2: EXPENSE LIST & FILTER
+        // ==========================================
+        function setListFilter(filterName) {
+            currentListFilter = filterName;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filterName) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-full text-xs font-bold bg-slate-800 text-white shadow-xs whitespace-nowrap transition';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap transition';
+                }
+            });
+            renderExpenseList(getMonthExpenses(appState.currentMonth));
+        }
+
+        function renderExpenseList(monthExpenses) {
+            // Calculate totals by spender
+            let wifeSum = 0, husbandSum = 0, jointSum = 0;
+            monthExpenses.forEach(item => {
+                if (item.spender === 'ប្រពន្ធ') wifeSum += Number(item.amount);
+                else if (item.spender === 'ប្តី') husbandSum += Number(item.amount);
+                else jointSum += Number(item.amount);
+            });
+
+            document.getElementById('sum-wife').textContent = formatUSD(wifeSum, 2);
+            document.getElementById('sum-husband').textContent = formatUSD(husbandSum, 2);
+            document.getElementById('sum-joint').textContent = formatUSD(jointSum, 2);
+
+            const container = document.getElementById('expense-list-container');
+            const filtered = currentListFilter === 'ទាំងអស់'
+                ? monthExpenses
+                : monthExpenses.filter(e => e.spender === currentListFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
+                        <div class="text-4xl mb-2">📭</div>
+                        <div class="text-sm font-bold text-slate-700">មិនទាន់មានទិន្នន័យចំណាយទេ</div>
+                        <p class="text-xs text-slate-400 mt-1">ចុចលើផ្ទាំង "កត់ត្រា" ដើម្បីបញ្ចូលចំណាយថ្មី</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            filtered.forEach(item => {
+                const catObj = CATEGORIES.find(c => c.id === item.category) || CATEGORIES[4];
+                let spenderBadgeClass = 'bg-purple-100 text-purple-700';
+                let spenderEmoji = '💑';
+                if (item.spender === 'ប្រពន្ធ') {
+                    spenderBadgeClass = 'bg-pink-100 text-pink-700';
+                    spenderEmoji = '👩';
+                } else if (item.spender === 'ប្តី') {
+                    spenderBadgeClass = 'bg-blue-100 text-blue-700';
+                    spenderEmoji = '👨';
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-3.5 shadow-xs border border-slate-100 flex items-center justify-between gap-3';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-xl shrink-0">
+                            ${catObj.icon}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-slate-800 truncate">
+                                ${item.note ? item.note : catObj.name}
+                            </div>
+                            <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold ${spenderBadgeClass}">
+                                    ${spenderEmoji} ${item.spender}
+                                </span>
+                                <span class="text-[11px] text-slate-400">${item.date || ''}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-base font-bold text-rose-600">-${formatUSD(item.amount, 2)}</span>
+                        <button onclick="promptDeleteExpense('${item.id}')" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition" title="លុប">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function promptDeleteExpense(id) {
+            pendingDeleteId = id;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                if (pendingDeleteId) {
+                    appState.expenses = appState.expenses.filter(e => e.id !== pendingDeleteId);
+                    saveState();
+                    refreshAllViews();
+                    showToast('បានលុបទិន្នន័យចំណាយរួចរាល់');
+                }
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteId = null;
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 6. TAB 3: BUDGET PLANNER
+        // ==========================================
+        function renderPlanTab() {
+            document.getElementById('plan-income-input').value = appState.income;
+            const container = document.getElementById('plan-sliders-container');
+            container.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const val = appState.budgets[cat.id] ?? cat.defaultBudget;
+                const block = document.createElement('div');
+                block.className = 'space-y-1.5';
+                block.innerHTML = `
+                    <div class="flex justify-between items-center text-xs">
+                        <label class="font-semibold text-slate-700">${cat.icon} ${cat.name}</label>
+                        <div class="flex items-center gap-1">
+                            <span class="text-slate-400">$</span>
+                            <input type="number" id="plan-num-${cat.id}" value="${val}" min="0" max="2000" step="1"
+                                oninput="syncPlanField('${cat.id}', this.value)"
+                                class="w-16 text-right font-bold text-slate-800 bg-slate-100 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                    <input type="range" id="plan-range-${cat.id}" min="0" max="${cat.max}" step="5" value="${val}"
+                        oninput="syncPlanField('${cat.id}', this.value)" class="w-full">
+                `;
+                container.appendChild(block);
+            });
+
+            updatePlanPreview();
+        }
+
+        function syncPlanField(catId, value) {
+            const numVal = Math.max(0, Number(value || 0));
+            appState.budgets[catId] = numVal;
+            const numEl = document.getElementById(`plan-num-${catId}`);
+            const rangeEl = document.getElementById(`plan-range-${catId}`);
+            if (numEl && document.activeElement !== numEl) numEl.value = numVal;
+            if (rangeEl && document.activeElement !== rangeEl) rangeEl.value = numVal;
+            updatePlanPreview();
+        }
+
+        function updatePlanFromInputs() {
+            const inc = Math.max(0, Number(document.getElementById('plan-income-input').value || 0));
+            appState.income = inc;
+            updatePlanPreview();
+        }
+
+        function updatePlanPreview() {
+            const totalPlanned = getTotalPlanned();
+            const targetSavings = appState.income - totalPlanned;
+            const pct = appState.income > 0 ? ((targetSavings / appState.income) * 100).toFixed(1) : '0.0';
+
+            document.getElementById('plan-total-planned').textContent = formatUSD(totalPlanned, 0);
+            document.getElementById('plan-target-preview').textContent = formatUSD(targetSavings, 0);
+            document.getElementById('plan-savings-pct').textContent = `${pct}%`;
+        }
+
+        function savePlanSettings() {
+            saveState();
+            refreshAllViews();
+            showToast('បានរក្សាទុកគម្រោងថវិកាថ្មីរួចរាល់!');
+        }
+
+        function resetDefaultPlan() {
+            appState.income = 900;
+            CATEGORIES.forEach(c => {
+                appState.budgets[c.id] = c.defaultBudget;
+            });
+            saveState();
+            renderPlanTab();
+            refreshAllViews();
+            showToast('បានកំណត់តួលេខដើម ($900 / $537 / $363) ឡើងវិញ!');
+        }
+
+        // ==========================================
+        // 7. TAB 4: 12-MONTH ANNUAL OVERVIEW
+        // ==========================================
+        function renderAnnualOverview() {
+            const container = document.getElementById('annual-months-list');
+            container.innerHTML = '';
+
+            const totalPlanned = getTotalPlanned();
+            const monthlyTarget = appState.income - totalPlanned;
+            const annualGoal = monthlyTarget * 12;
+
+            let annualActualSavings = 0;
+
+            MONTHS_KM.forEach((mName, idx) => {
+                const mExpenses = getMonthExpenses(idx);
+                const mSpent = mExpenses.reduce((s, e) => s + Number(e.amount), 0);
+                const mSavings = appState.income - mSpent;
+                annualActualSavings += mSavings;
+
+                const isCurrent = idx === Number(appState.currentMonth);
+                const isMetGoal = mSavings >= monthlyTarget;
+
+                const card = document.createElement('div');
+                card.onclick = () => {
+                    document.getElementById('month-selector').value = idx;
+                    changeMonth(idx);
+                    switchTab('record');
+                };
+                card.className = `p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
+                    isCurrent ? 'bg-emerald-50/80 border-emerald-300 shadow-xs' : 'bg-white border-slate-100 hover:border-slate-200'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl ${isCurrent ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'} font-bold text-xs flex items-center justify-center">
+                            ខែ${idx + 1}
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <span>${mName} ២០២៧</span>
+                                ${isCurrent ? '<span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full">កំពុងមើល</span>' : ''}
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">
+                                ចំណូល: ${formatUSD(appState.income, 0)} • ចំណាយ: <span class="text-rose-600 font-semibold">${formatUSD(mSpent, 0)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs text-slate-400">សន្សំបាន</div>
+                        <div class="text-sm font-bold ${isMetGoal ? 'text-emerald-600' : 'text-amber-600'}">
+                            ${formatUSD(mSavings, 0)}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('annual-actual-total').textContent = formatUSD(annualActualSavings, 0);
+            document.getElementById('annual-goal-total').textContent = formatUSD(annualGoal, 0);
+            const annualPct = annualGoal > 0 ? Math.min(100, Math.max(0, (annualActualSavings / annualGoal) * 100)) : 100;
+            document.getElementById('annual-progress-bar').style.width = `${annualPct}%`;
+        }
+
+        // ==========================================
+        // 8. NAVIGATION & HELPERS
+        // ==========================================
+        function changeMonth(monthIdx) {
+            appState.currentMonth = Number(monthIdx);
+            saveState();
+            refreshAllViews();
+        }
+
+        function switchTab(tabName) {
+            // Hide all sections
+            ['record', 'list', 'plan', 'annual'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.className = 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-slate-500 hover:text-slate-800 font-medium transition';
+            });
+
+            // Show active section
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.className = 'nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl text-emerald-700 bg-emerald-50 font-bold transition';
+        }
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const inner = document.getElementById('toast-inner');
+            const msgEl = document.getElementById('toast-msg');
+
+            msgEl.textContent = message;
+            if (type === 'error') {
+                inner.className = 'bg-rose-600 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between text-sm font-medium';
+            } else {
+                inner.className = 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between text-sm font-medium';
+            }
+
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // Start App on Load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
